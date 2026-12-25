@@ -4,7 +4,7 @@
 
 import { RULES } from '../rules.js';
 import {
-  actualOf, divisionOfTeam, positionOf, projectionOf, teamOf, tierOf,
+  actualOf, divisionOfTeam, positionOf, projectionOf, statusOf, teamOf, tierOf,
 } from './players.js';
 
 export const slotsForLevel = (level) => RULES.levels[level - 1].slots;
@@ -46,7 +46,7 @@ export function autoFill(season, roster, level, week) {
     (a, b) =>
       projectionOf(season, b, week) - projectionOf(season, a, week) ||
       tierOf(season, b, week) - tierOf(season, a, week) ||
-      a.localeCompare(b),
+      (a < b ? -1 : a > b ? 1 : 0),
   );
   const order = slots
     .map((slot, index) => index)
@@ -66,11 +66,13 @@ export function autoFill(season, roster, level, week) {
 
 /**
  * The single best division bonus among these starters.
+ * Free agents (FA) no longer belong to a team, so they don't count toward a division.
  * Returns { multiplier, bonus, division, starters, allTeams }.
  */
 export function divisionBonus(season, ids, week) {
   const groups = new Map(); // division -> { starters, teams }
   for (const id of ids) {
+    if (statusOf(season, id, week) === 'FA') continue;
     const team = teamOf(season, id, week);
     const division = divisionOfTeam(team);
     if (!division) continue;
@@ -96,6 +98,7 @@ export function divisionBonus(season, ids, week) {
 
 /**
  * Projected score of a set of starters, and the variance used for win chance.
+ * Scaling every player's score by the division multiplier scales each SD by the same factor.
  */
 export function projectLineup(season, ids, week) {
   const bonus = divisionBonus(season, ids, week);

@@ -3,6 +3,9 @@
 export function settingsSheet(getContext) {
   return () => {
     const { state, ui } = getContext();
+    // Skip two-tap confirmation when the run is already over
+    const confirmRestart = state.outcome ? '' : 'data-confirm="Tap again to restart"';
+    const confirmNew = state.outcome ? '' : 'data-confirm="Tap again to start over"';
     return {
       title: 'Settings',
       body: `
@@ -11,9 +14,9 @@ export function settingsSheet(getContext) {
           <input id="seed-input" data-key="seed-input" type="number" min="0" step="1" value="${state.seed}">
           <p class="note">The same seed and the same choices always give the same season.</p>
           <div class="button-row">
-            <button class="pill primary" data-action="restart" data-confirm="Tap again to restart"
+            <button class="pill primary" data-action="restart" ${confirmRestart}
                     data-key="restart">Restart this seed</button>
-            <button class="pill glass" data-action="new-season" data-confirm="Tap again to start over"
+            <button class="pill glass" data-action="new-season" ${confirmNew}
                     data-key="new-season">New random season</button>
           </div>
         </section>

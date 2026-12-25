@@ -223,7 +223,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus
 .pill.wide { width: 100%; }
 .pill s { font-weight: 400; opacity: 0.75; }
 /* "Blocked" buttons still respond, so they can say why */
-[data-blocked], .pill:disabled { opacity: 0.5; }
+[data-blocked], .pill:disabled, .round:disabled { opacity: 0.45; }
+.pill:disabled, .round:disabled { cursor: default; }
 
 .icon-button, .round {
   display: grid;
@@ -317,7 +318,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus
   overflow: hidden;
   background: var(--surface-sunk);
 }
-/* yard hashes every third of the way, and an end zone at the far end */
+/* yard hashes every 3 league points (1/7 of 21), and an end zone at the far end */
 .drive-field::before {
   content: "";
   position: absolute;
@@ -541,7 +542,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus
 .opponent-total b { font-size: 17px; color: var(--ink); }
 .opponent-roster { flex: 1; }
 .opponent-roster li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
-.opponent-roster .chip { flex: none; width: 40px; }
+.opponent-roster li > .chip { flex: none; width: 40px; }
 .opponent-roster .slot-points { font-size: 15px; }
 
 .bet-head { display: flex; justify-content: space-between; align-items: baseline; }
@@ -570,7 +571,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus
   box-shadow: inset 0 1px 0 var(--specular), var(--shadow);
 }
 .sheet.wide { width: min(760px, 100%); }
-.sheet[open] { display: flex; flex-direction: column; animation: sheet-up 0.55s var(--spring); }
+.sheet[open] { display: flex; flex-direction: column; animation: sheet-up 0.35s var(--spring); }
+.sheet-result-open .result-inline { visibility: hidden; }
 .sheet::backdrop { background: rgba(3, 10, 20, 0.46); }
 
 .sheet-bar {

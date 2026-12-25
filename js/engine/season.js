@@ -130,9 +130,11 @@ function requireShopPhase(draft) {
   if (draft.phase !== 'shop') throw new GameError('Wait for next week');
 }
 
+/** Deduct gold and keep any active bet within the new maxBet cap. */
 function spend(draft, cost) {
   if (draft.gold < cost) throw new GameError(`Not enough gold (need ${cost})`);
   draft.gold -= cost;
+  draft.bet = Math.min(draft.bet, maxBet(draft));
 }
 
 function addXp(season, draft, amount) {
@@ -207,7 +209,7 @@ const HANDLERS = {
   assign(season, draft, { slot, id }) {
     requireShopPhase(draft);
     const slots = slotsForLevel(draft.level);
-    if (slot < 0 || slot >= slots.length) throw new GameError('No such slot');
+    if (!Number.isInteger(slot) || slot < 0 || slot >= slots.length) throw new GameError('No such slot');
     if (id === null) {
       draft.lineup[slot] = null;
       return { slot: slots[slot], player: null };
@@ -287,6 +289,7 @@ const HANDLERS = {
     const won = myScore > oppScore; // a tie is a loss
 
     draft.gold -= bet;
+    draft.bet = 0;
     const payout = won && bet ? betReturn(bet, chance.percent) : 0;
     draft.gold += payout;
 
@@ -301,6 +304,7 @@ const HANDLERS = {
     const pointsEarned = won && kind ? kind.leaguePoints : 0;
     draft.leaguePoints += pointsEarned;
 
+    // Resolve end-of-season / elimination outcomes (playoff loss checked before week 17 title)
     if (week === RULES.season.regularWeeks &&
         draft.leaguePoints < RULES.season.playoffQualifyPoints) {
       draft.outcome = 'missed';

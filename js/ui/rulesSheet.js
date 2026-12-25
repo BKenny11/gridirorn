@@ -12,8 +12,8 @@ function levelsTable() {
       <td>${level.xpToNext ?? '–'}</td><td>${odds}</td></tr>`;
   });
   return `<div class="scroll"><table>
-    <tr><th>Level</th><th>Starting slots</th><th>Next XP</th><th>Tier 1–5 odds %</th></tr>
-    ${rows.join('')}</table></div>`;
+    <thead><tr><th scope="col">Level</th><th scope="col">Starting slots</th><th scope="col">Next XP</th><th scope="col">Tier 1–5 odds %</th></tr></thead>
+    <tbody>${rows.join('')}</tbody></table></div>`;
 }
 
 export function rulesSheet() {
@@ -84,8 +84,8 @@ export function rulesSheet() {
           'Scores are real 2025 PPR points. No kickers or defenses.',
         ])}
         <div class="scroll"><table>
-          <tr><th>Last rank in tier</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th></tr>
-          ${cutoffs}
+          <thead><tr><th scope="col">Last rank in tier</th><th scope="col">5</th><th scope="col">4</th><th scope="col">3</th><th scope="col">2</th><th scope="col">1</th></tr></thead>
+          <tbody>${cutoffs}</tbody>
         </table></div>
       </div>`,
   });

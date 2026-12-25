@@ -1,7 +1,7 @@
 // Rolling the 5-player shop.
 
 import { RULES } from '../rules.js';
-import { positionOf, tierOf } from './players.js';
+import { positionOf } from './players.js';
 
 /** Buyable player ids grouped by tier: pool[1] .. pool[5]. */
 export function shopPool(season, week, ownedIds) {
@@ -43,7 +43,8 @@ function guaranteePositions(season, rng, shop, pool) {
     const positions = shop.map((id) => (id ? positionOf(season, id) : null));
     if (positions.includes(position)) continue;
 
-    // Replace an empty slot, the filler position (TE), or a duplicate
+    // Replace an empty slot, the filler position (TE), or a duplicate.
+    // With 5 cards and 3 required positions, at least one such slot always exists.
     const index = positions.findIndex(
       (p) =>
         p === null ||

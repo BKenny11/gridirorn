@@ -1,6 +1,6 @@
 // Seeded random numbers (mulberry32). The generator's whole state is one 32-bit
 // integer, which is stored in the game state, so a run can be replayed from its
-// seed and the player's actions. scripts/sim.py has an identical copy.
+// seed and the player's actions. scripts/gac_engine.py has an identical copy.
 
 export function createRng(initialState) {
   let state = initialState >>> 0;

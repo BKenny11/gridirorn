@@ -7,13 +7,18 @@ import { STATE_VERSION, applyAction, newRun } from './engine.js';
 
 export const randomSeed = () => Math.floor(Math.random() * 1000000);
 
+const VALID_VIEWS = new Set(['shop', 'lineup', 'matchup', 'log']);
+
 /** A save is only usable if it has our shape and every player still exists. */
 function isCompatible(season, saved) {
   const state = saved?.state;
   if (state?.version !== STATE_VERSION) return false;
+  if (!saved?.ui || !VALID_VIEWS.has(saved.ui.view)) return false;
   const ids = [
     ...state.roster, state.ir, ...state.lineup, ...state.shop,
     ...state.opponents.flatMap((opponent) => opponent.ids),
+    ...(state.result?.mine?.map((row) => row.id) ?? []),
+    ...(state.result?.theirs?.map((row) => row.id) ?? []),
   ];
   return ids.every((id) => !id || season.byId.has(id));
 }

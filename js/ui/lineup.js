@@ -2,7 +2,7 @@
 
 import { RULES } from '../rules.js';
 import {
-  canGoOnIr, nameOf, projectLineup, projectionOf, sellValueOf, slotsForLevel,
+  canGoOnIr, nameOf, positionOf, projectLineup, projectionOf, sellValueOf, slotsForLevel,
   startersOf, statusOf,
 } from '../engine.js';
 import {
@@ -82,7 +82,7 @@ export function renderLineup(ctx) {
     .filter((id) => !state.lineup.includes(id))
     .sort((a, b) => projectionOf(season, b, state.week) - projectionOf(season, a, state.week));
   const sellableStarters = starters.map((id) => `
-    <li><span>${esc(nameOf(season, id))} ${positionChip(season.byId.get(id).p)}</span>${sellButton(ctx, id)}</li>`);
+    <li><span>${esc(nameOf(season, id))} ${positionChip(positionOf(season, id))}</span>${sellButton(ctx, id)}</li>`);
 
   return `
     ${editable ? renderOddsStrip(ctx) : ''}

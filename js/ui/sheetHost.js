@@ -2,11 +2,13 @@
 // and the dimmed backdrop come from the browser.
 
 export function createSheetHost(dialog) {
-  let render = null; // returns { title, body, wide? } for what is showing
+  let render = null; // returns { title, body, wide?, kind? } for what is showing
 
   function paint() {
-    const { title, body, wide } = render();
+    const { title, body, wide, kind } = render();
     dialog.classList.toggle('wide', Boolean(wide));
+    // Hide the inline Matchup result behind the Result sheet so scores aren't shown twice
+    document.body.classList.toggle('sheet-result-open', kind === 'result');
     dialog.innerHTML = `
       <div class="sheet-bar">
         <span class="grabber" aria-hidden="true"></span>
@@ -25,6 +27,7 @@ export function createSheetHost(dialog) {
     // opened in the meantime, leave it alone.
     if (dialog.open) return;
     render = null;
+    document.body.classList.remove('sheet-result-open');
     dialog.innerHTML = '';
   });
 

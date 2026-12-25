@@ -56,6 +56,7 @@ function checkInvariants(season, state) {
   ok(state.roster.length <= RULES.roster.size, 'roster too big');
   ok(!state.ir || !state.roster.includes(state.ir), 'IR player is also on the roster');
   ok(state.gold >= 0, 'negative gold');
+  ok(state.bet >= 0 && state.bet <= engine.maxBet(state), 'bet out of bounds');
 }
 
 /** Try an action; ignore refusals the rules are supposed to make. */
@@ -261,6 +262,34 @@ function defineTests(season) {
       pick: 'even',
     };
     ok(/healthy/.test(engine.playBlocker(season2, state) ?? ''), 'was not blocked');
+  });
+
+  test('spending gold clamps an active bet to the new maximum', () => {
+    let state = { ...engine.newRun(season, 1), gold: 10 };
+    state = engine.applyAction(season, state, { type: 'bet', amount: 5 });
+    equal(state.bet, 5, 'initial bet');
+    state = engine.applyAction(season, state, { type: 'buyXp' }); // 10 -> 6g, maxBet 3
+    equal(state.bet, 3, 'clamped after buyXp');
+    state = engine.applyAction(season, state, { type: 'reroll' }); // 6 -> 4g, maxBet 2
+    equal(state.bet, 2, 'clamped after reroll');
+  });
+
+  test('free agents do not count toward a division bonus', () => {
+    const season2 = fakeSeason([
+      ['a', 'RB', 'SF', 10, '', 3],
+      ['b', 'WR', 'SEA', 10, '', 3],
+      ['c', 'WR', 'LA', 0, 'FA', 1],
+    ]);
+    equal(engine.divisionBonus(season2, ['a', 'b', 'c'], 1).bonus, 0);
+  });
+
+  test('assigning null clears a lineup slot', () => {
+    let state = engine.newRun(season, 1);
+    state = engine.applyAction(season, state, { type: 'buy', slot: 0 });
+    const filled = state.lineup.findIndex((id) => id !== null);
+    ok(filled >= 0, 'bought player did not auto-fill');
+    state = engine.applyAction(season, state, { type: 'assign', slot: filled, id: null });
+    equal(state.lineup[filled], null, 'slot was not cleared');
   });
 }
 

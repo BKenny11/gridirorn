@@ -31,11 +31,13 @@ export function renderLog({ state }) {
     ${rows.length ? `
       <div class="card scroll">
         <table class="log">
-          <tr>
-            <th>Wk</th><th>Opponent</th><th>Win</th><th>Score</th>
-            <th>Bet</th><th>Gold</th><th>Record</th><th>LP</th>
-          </tr>
-          ${rows.join('')}
+          <thead>
+            <tr>
+              <th scope="col">Wk</th><th scope="col">Opponent</th><th scope="col">Win</th><th scope="col">Score</th>
+              <th scope="col">Bet</th><th scope="col">Gold</th><th scope="col">Record</th><th scope="col">LP</th>
+            </tr>
+          </thead>
+          <tbody>${rows.join('')}</tbody>
         </table>
       </div>` : '<p class="empty card">Play a week and it will show up here.</p>'}
     <p class="note">Seed ${state.seed}</p>`;

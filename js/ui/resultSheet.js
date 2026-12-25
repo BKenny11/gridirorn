@@ -1,14 +1,14 @@
 // The result of the week just played. Used in the sheet and in the Matchup view.
 
 import { RULES } from '../rules.js';
-import { nameOf, opponentOf, teamOf } from '../engine.js';
-import { opponentLabel } from './components.js';
+import { nameOf } from '../engine.js';
+import { matchupText, opponentLabel } from './components.js';
 import { esc, percentBonus, points, score, shortName } from './format.js';
 
 /** One player's half of a side-by-side row. */
-function side({ season, state }, player, week, className) {
+function side({ season }, player, week, className) {
   if (!player?.id) return `<div class="vs-side ${className}"><span class="vs-name">Empty</span></div><b class="vs-points">0.0</b>`;
-  const game = `${teamOf(season, player.id, week)} ${opponentOf(season, player.id, week)}`;
+  const game = matchupText(season, player.id, week);
   const actual = player.actual === null ? 'DNP' : points(player.actual);
   return `
     <div class="vs-side ${className}">
@@ -89,5 +89,5 @@ export function resultBody(ctx) {
 }
 
 export function resultSheet(getContext) {
-  return () => ({ title: 'Result', body: resultBody(getContext()), wide: true });
+  return () => ({ title: 'Result', body: resultBody(getContext()), wide: true, kind: 'result' });
 }

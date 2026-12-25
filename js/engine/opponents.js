@@ -35,6 +35,7 @@ export function parSlots(week) {
   return slotsForLevel(level);
 }
 
+/** Linearly interpolate between the surrounding integer tiers' average projections. */
 export function parScore(season, week) {
   const tier = parTier(week);
   const low = Math.floor(tier);

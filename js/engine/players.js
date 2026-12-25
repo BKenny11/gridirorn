@@ -1,5 +1,8 @@
 // Read-only lookups on the season data, plus prices.
 // "season" = the NFL data. Weeks are numbered 1..17 everywhere.
+// Short keys in data/players_2025.json keep the JSON compact:
+//   n = name, p = position, t = team[], s = status[], j = projection[],
+//   c = tier[] (0 = out of shop), a = actual PPR points[] (null = DNP).
 
 import { RULES } from '../rules.js';
 

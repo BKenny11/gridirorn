@@ -1,7 +1,7 @@
 // The floating bottom area: the main action button and the tab selection.
 
 import {
-  autoFill, playBlocker, slotsForLevel, startersOf, winChance,
+  autoFill, maxBet, playBlocker, startersOf, winChance,
 } from '../engine.js';
 import { opponentLabel } from './components.js';
 
@@ -19,7 +19,8 @@ function playButton({ season, state }) {
     const opponent = state.opponents.find((o) => o.key === state.pick);
     const { percent } = winChance(season, state, opponent);
     detail = `${opponentLabel(state.pick)}, ${percent}% to win`;
-    if (state.bet) detail += `, ${state.bet}g bet`;
+    const bet = Math.min(state.bet, maxBet(state));
+    if (bet) detail += `, ${bet}g bet`;
   }
   const empty = blocker ? 0 : fillableSlots(season, state);
   if (empty) detail = `${empty} empty slot${empty > 1 ? 's' : ''}! ${detail}`;

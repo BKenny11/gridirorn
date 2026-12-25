@@ -184,6 +184,8 @@ def division_bonus(season, ids, week):
     """The single best division bonus among these starters."""
     groups = {}  # division -> [starter count, set of teams]
     for pid in ids:
+        if season.status(pid, week) == "FA":
+            continue
         team = season.team(pid, week)
         division = season.division_by_team.get(team)
         if not division:
@@ -544,10 +546,12 @@ def _require_shop_phase(state):
         raise GameError("Wait for next week")
 
 
-def _spend(state, cost):
+def _spend(season, state, cost):
+    """Deduct gold and keep any active bet within the new max_bet cap."""
     if state["gold"] < cost:
         raise GameError(f"Not enough gold (need {cost})")
     state["gold"] -= cost
+    state["bet"] = min(state["bet"], max_bet(season, state))
 
 
 def _add_xp(season, state, amount):
@@ -575,7 +579,7 @@ def buy(season, state, slot):
     size = season.rules["roster"]["size"]
     if len(state["roster"]) >= size:
         raise GameError(f"Roster full ({size}). Sell someone first")
-    _spend(state, season.price(pid, state["week"]))
+    _spend(season, state, season.price(pid, state["week"]))
     state["roster"].append(pid)
     state["shop"][slot] = None
 
@@ -602,7 +606,7 @@ def sell(season, state, id):
 
 def reroll(season, state):
     _require_shop_phase(state)
-    _spend(state, season.rules["economy"]["rerollCost"])
+    _spend(season, state, season.rules["economy"]["rerollCost"])
     rng = Rng(state["rngState"])
     state["shop"] = roll_shop(season, rng, state["week"], state["level"], owned_ids(state))
     state["rngState"] = rng.state
@@ -612,7 +616,7 @@ def buy_xp(season, state):
     _require_shop_phase(state)
     if state["level"] >= len(season.rules["levels"]):
         raise GameError("Already at max level")
-    _spend(state, season.rules["economy"]["buyXpCost"])
+    _spend(season, state, season.rules["economy"]["buyXpCost"])
     _add_xp(season, state, season.rules["economy"]["buyXpAmount"])
 
 
@@ -696,6 +700,7 @@ def play(season, state):
     won = my_score > opp_score  # a tie is a loss
 
     state["gold"] -= stake
+    state["bet"] = 0
     payout = bet_return(stake, percent) if won and stake else 0
     state["gold"] += payout
 

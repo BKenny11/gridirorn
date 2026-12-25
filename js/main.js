@@ -63,6 +63,7 @@ function render() {
   $('dock-action').innerHTML = renderDockAction(ctx);
   updateTabs($('tabs'), ctx.ui.view);
 
+  // Preserve the expandable "Sell a starter" drawer across full view redraws
   const openDetails = view.querySelector('details[open]') !== null;
   view.innerHTML = VIEWS[ctx.ui.view](ctx);
   if (openDetails) view.querySelector('details')?.setAttribute('open', '');
@@ -136,6 +137,17 @@ async function copyRunLog() {
 
 // --- Input ------------------------------------------------------------------------
 
+/** Slots gained when levelling from `before` to `after` (display order isn't always append-only). */
+function addedSlots(before, after) {
+  const prev = [...engine.slotsForLevel(before)];
+  return engine.slotsForLevel(after).filter((slot) => {
+    const index = prev.indexOf(slot);
+    if (index < 0) return true;
+    prev.splice(index, 1);
+    return false;
+  });
+}
+
 function startRun(seed) {
   store.startRun(seed);
   sheet.close();
@@ -153,7 +165,8 @@ const actions = {
   'buy-xp': () => {
     const before = store.state.level;
     if (act({ type: 'buyXp' }) && store.state.level > before) {
-      toast(`Level ${store.state.level}: new ${engine.slotsForLevel(store.state.level).at(-1)} slot`);
+      const gained = addedSlots(before, store.state.level).join(', ');
+      toast(`Level ${store.state.level}: new ${gained} slot`);
     }
   },
   'to-ir': ({ player }) => act({ type: 'toIr', id: player }),
@@ -171,10 +184,13 @@ const actions = {
   'bet-max': () => act({ type: 'bet', amount: engine.maxBet(store.state) }),
 
   play: () => {
-    const blocker = engine.playBlocker(season, store.state);
+    const { state } = store;
+    const blocker = engine.playBlocker(season, state);
     if (blocker) {
-      if (!store.state.pick) showView('matchup');
-      else if (store.state.ir) showView('lineup');
+      // Navigate to the screen where the player can resolve the highest-priority blocker
+      if (state.ir && !engine.canGoOnIr(season, state.ir, state.week)) showView('lineup');
+      else if (!engine.startersOf(state.lineup).length) showView(state.roster.length ? 'lineup' : 'shop');
+      else if (!state.pick) showView('matchup');
       toast(blocker);
       return;
     }
@@ -182,12 +198,16 @@ const actions = {
   },
   'show-result': () => openResult(),
   'next-week': () => {
+    const levelBefore = store.state.level;
     sheet.close();
     if (!act({ type: 'nextWeek' })) return;
     showView('shop');
     const { income } = store.state.actions.at(-1);
+    const levelNote = store.state.level > levelBefore
+      ? ` · Level ${store.state.level} (+${addedSlots(levelBefore, store.state.level).join(', ')} slot)`
+      : '';
     toast(`Week ${store.state.week}: +${income.total}g (${income.base} base, ` +
-      `${income.interest} interest, ${income.streakGold} streak)`);
+      `${income.interest} interest, ${income.streakGold} streak)${levelNote}`);
   },
 
   settings: () => sheet.open(settingsSheet(context)),
@@ -195,8 +215,9 @@ const actions = {
   'close-sheet': () => sheet.close(),
   'copy-log': () => copyRunLog(),
   restart: () => {
-    const typed = Math.floor(Number($('seed-input').value));
-    startRun(Number.isFinite(typed) && $('seed-input').value !== '' ? typed : store.state.seed);
+    const raw = $('seed-input').value.trim();
+    const typed = Math.floor(Number(raw));
+    startRun(raw !== '' && Number.isFinite(typed) ? typed : store.state.seed);
   },
   'new-season': () => startRun(randomSeed()),
 };

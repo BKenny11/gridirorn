@@ -60,7 +60,11 @@ export function betSummary({ season, state }, amount) {
   if (!opponent) return 'Choose an opponent to see the payout.';
   if (!amount) return 'No bet this week.';
   const { percent } = winChance(season, state, opponent);
-  return `Win and you get back <b>${betReturn(amount, percent)}g</b>. Lose and the ${amount}g is gone.`;
+  const payout = betReturn(amount, percent);
+  if (payout <= amount) {
+    return `At ${percent}%, a ${amount}g bet only returns <b>${payout}g</b> (0g profit). Bet more for a payout.`;
+  }
+  return `Win and you get back <b>${payout}g</b>. Lose and the ${amount}g is gone.`;
 }
 
 function betPanel(ctx) {
@@ -75,11 +79,14 @@ function betPanel(ctx) {
         <output id="bet-amount">${amount}g</output>
       </div>
       <div class="bet-controls">
-        <button class="round glass" data-action="bet-step" data-step="-1" data-key="bet-less" aria-label="Bet 1 less">−</button>
+        <button class="round glass" data-action="bet-step" data-step="-1" data-key="bet-less"
+                aria-label="Bet 1 less" ${amount <= 0 ? 'disabled' : ''}>−</button>
         <input type="range" id="bet-slider" data-key="bet-slider" min="0" max="${max}" value="${amount}"
                aria-label="Bet amount" ${max ? '' : 'disabled'}>
-        <button class="round glass" data-action="bet-step" data-step="1" data-key="bet-more" aria-label="Bet 1 more">+</button>
-        <button class="pill glass" data-action="bet-max" data-key="bet-max">Max</button>
+        <button class="round glass" data-action="bet-step" data-step="1" data-key="bet-more"
+                aria-label="Bet 1 more" ${amount >= max ? 'disabled' : ''}>+</button>
+        <button class="pill glass" data-action="bet-max" data-key="bet-max"
+                ${max === 0 || amount >= max ? 'disabled' : ''}>Max</button>
       </div>
       <p class="note" id="bet-summary">${betSummary(ctx, amount)}</p>
     </section>`;
