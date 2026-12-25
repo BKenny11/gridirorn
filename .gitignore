@@ -1,0 +1,4 @@
+# downloaded source data (see scripts/build_data.py)
+.data-cache/
+__pycache__/
+.DS_Store
